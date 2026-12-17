@@ -9,7 +9,7 @@ Claude makes you your own CRM page with a pipeline board, a contacts list and a 
 
 ## Install
 
-1. Download `sheet-crm` as a zip (the folder with `SKILL.md` and `assets/`).
+1. Download [sheet-crm.zip](https://github.com/devamish/sheet-crm/raw/main/sheet-crm.zip). Don't unzip it.
 2. In Claude, open Settings, Capabilities, Skills, and upload the zip.
 3. Start a chat and say "Set up my CRM".
 
