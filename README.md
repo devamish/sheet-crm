@@ -5,7 +5,7 @@ A free, open source CRM for one-person companies and small teams, built for Clau
 - **Try the demo**: [Sheet CRM demo](https://claude.ai/artifact/2dprooPjDKFDux6vgeksft) runs on sample data, nothing is saved.
 - **Get your own**: add this skill to Claude and say "Set up my CRM".
 
-Claude makes you your own CRM page with a pipeline board and a contacts list. The first time you open it, it asks what business you run and sets up stages and fields that fit. You can also update it by chatting: "add Priya from Café Rio, 50,000 deal", "move Harbor Bakery to Won", "who should I follow up with today?"
+Claude makes you your own CRM page with a pipeline board, a contacts list and a Raw data tab that downloads everything as Excel or exports it to Google Sheets. It opens on sample data so you can play first. Press Create my CRM and it asks what business you run and sets up stages and fields that fit. You can also update it by chatting: "add Priya from Café Rio, 50,000 deal", "move Harbor Bakery to Won", "who should I follow up with today?"
 
 ## Install
 

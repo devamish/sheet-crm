@@ -5,14 +5,14 @@ description: Sets up and runs a free CRM that lives inside Claude. Use when the 
 
 # Sheet CRM
 
-A free CRM for one-person companies and small teams. Everything is saved in the page's own storage in Claude: no spreadsheet, no connectors, no account, no fees.
+A free CRM for one-person companies and small teams. Everything is saved in the page's own storage in Claude: no spreadsheet, no account, no fees. Its Raw data tab can download everything as an Excel file or export it to Google Sheets.
 
 ## Setup ("set up my CRM")
 
 1. **Make their CRM page.** Read `assets/sheet-crm.html` and create it as a new artifact (a private page) titled `Sheet CRM`, unchanged. Leave `const DEMO = false;`.
-2. **Declare what it may use**: the database (`db`) and user identity (`user`), with no rules, so the defaults apply: people the user shares it with as Contributor or Editor can change the data, Viewers can only look.
+2. **Declare what it may use**: the database (`db`) and user identity (`user`), with no rules, so the defaults apply: people the user shares it with as Contributor or Editor can change the data, Viewers can only look. Also declare `downloads` (for the Excel file) and the Google Drive connector with only its `create_file` tool (for Export to Google Sheets). If you can't declare one of those two, skip it: the page hides that button.
    If you can't make pages or declare capabilities here, give them the HTML file instead and say it works when opened as a Claude artifact.
-3. **Finish** with the page link. Say that the first time they open it, the page asks what business they run and sets up stages and fields that fit, and they can change those anytime in Settings. They can also just tell you things like "add Priya from Café Rio, 50,000 deal" or "who should I follow up with today?"
+3. **Finish** with the page link. Say that it opens on sample data they can play with (nothing is saved), and when they press Create my CRM, the page asks what business they run and sets up stages and fields that fit, and they can change those anytime in Settings. The Raw data tab shows every table and can download it as Excel or export it to Google Sheets (that one needs Google Drive connected in Claude). They can also just tell you things like "add Priya from Café Rio, 50,000 deal" or "who should I follow up with today?"
 
 Remember the page's link (in memory, if you have it).
 
