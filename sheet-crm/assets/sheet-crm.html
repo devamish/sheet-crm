@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet CRM</title>
+<meta name="claude:search" content="A free, simple CRM whose database is your own Google Sheet. Track contacts, deals and notes, and move deals across a pipeline board from lead to won or lost. Every change is written straight into Contacts, Deals, Stages and Notes tabs in the sheet. Also known as a sales pipeline, deal tracker or Google Sheets CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f6e9e4);--mute:light-dark(#6b5650,#c4aea6);--card:light-dark(#fff7f4,#2a201c);--line:light-dark(#efc2b6,#40312b);--teal:light-dark(#0d7680,#4fb7bf);--claret:light-dark(#990f3d,#ff86ab);--band:light-dark(#1a1817,#0f0b09);--bandink:#ffe3dc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.p{background:var(--teal);border-color:var(--teal);color:#fff}
+button.d{border-color:var(--claret);color:var(--claret)}
+button.q{border-color:transparent;text-decoration:underline;padding:0 8px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card)}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1400px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+.sub{font-size:14px;opacity:.85;margin-top:4px}
+.sub a{color:var(--bandink)}
+header button{border-color:var(--bandink);color:var(--bandink)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;max-width:1400px;margin:18px auto 0;border-top:1px solid #ffe3dc33}
+.fig{padding:12px 0 14px}
+.fig b{display:block;font-size:clamp(22px,3.4vw,32px);font-weight:800;line-height:1.1}
+.fig span{font-size:13px;opacity:.8}
+.fig.a b{color:#7fd6dd}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 6px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav .sp{flex:1}
+#status{font-size:14px;color:var(--mute);max-width:1400px;margin:0 auto;padding:0 max(4vw,16px);min-height:22px}
+#status.err{color:var(--claret);font-weight:600}
+main{max-width:1400px;margin:0 auto;padding:8px max(4vw,16px) 48px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.col{scroll-snap-align:start;background:light-dark(#ffd2c6,#251b17);border-radius:12px;padding:10px;min-height:340px;display:flex;flex-direction:column;gap:8px}
+.col.over{outline:3px dashed var(--teal);outline-offset:-3px}
+.colh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:2px 4px 6px;border-bottom:2px solid var(--ink)}
+.colh b{font-weight:800}
+.colh span{font-size:13px;color:var(--mute)}
+.col.won .colh{border-color:var(--teal)}.col.lost .colh{border-color:var(--claret)}
+.deal{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;font-weight:400;min-height:0;display:block}
+.deal:hover{border-color:var(--ink)}
+.deal .t{font-weight:600;display:block}
+.deal .c{font-size:14px;color:var(--mute);display:block}
+.deal .m{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:6px}
+.deal .v{font-weight:800}
+.late{color:var(--claret);font-weight:600}
+.empty{font-size:14px;color:var(--mute);padding:8px 4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools input{max-width:360px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:light-dark(#ffeee9,#33261f)}
+.setup{max-width:640px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,32px)}
+.setup h2{font-size:28px;line-height:1.1;margin:0 0 8px;font-weight:800}
+.setup ol{padding-left:22px}
+.setup li{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#1a181799}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px;background:var(--band);color:var(--bandink)}
+.dh h3{margin:0;font-size:20px;font-weight:800}
+.dh button{border-color:var(--bandink);color:var(--bandink);padding:0 12px}
+.db{padding:4px 18px 18px;overflow:auto}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:480px){.g2{grid-template-columns:minmax(0,1fr)}}
+.sec{font-size:15px;font-weight:800;margin:20px 0 6px;padding-top:12px;border-top:2px solid var(--ink)}
+.note{background:var(--card);border-left:3px solid var(--teal);padding:8px 12px;margin:8px 0;border-radius:0 8px 8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note small{display:block;color:var(--mute);font-size:13px;white-space:normal}
+.mini{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mini button{min-height:36px;padding:0 10px;font-size:14px}
+#demoBar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:1400px;margin:12px auto 0;padding:12px 16px;background:var(--teal);color:#fff;border-radius:12px;width:calc(100% - 2 * max(4vw,16px))}
+#demoBar button{border-color:#fff;background:#fff;color:#0d7680}
+#demoBar[hidden]{display:none}
+.xf{margin-top:4px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:8px 8px 8px 16px;border-radius:10px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px #0005;max-width:calc(100vw - 24px)}
+#toast button{border-color:var(--bandink);color:var(--bandink);min-height:36px}
+#toast[hidden],[hidden]{display:none!important}
+.hint{font-size:14px;color:var(--mute)}
+.privacy{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 24px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>Sheet CRM</h1>
+      <div class="sub" id="sheetName">Your Google Sheet is the database</div>
+    </div>
+    <div class="row" style="margin:0">
+      <button id="btnRefresh" type="button" hidden>Refresh</button>
+      <button id="btnSettings" type="button">Settings</button>
+    </div>
+  </div>
+  <div class="figs" id="figs" hidden>
+    <div class="fig a"><b id="fOpen">0</b><span>Open pipeline</span></div>
+    <div class="fig"><b id="fDeals">0</b><span>Open deals</span></div>
+    <div class="fig"><b id="fWon">0</b><span>Won</span></div>
+    <div class="fig"><b id="fContacts">0</b><span>Contacts</span></div>
+  </div>
+  <div style="height:12px"></div>
+</header>
+
+<nav id="nav" hidden>
+  <a href="#pipeline" id="navPipe">Pipeline</a>
+  <a href="#contacts" id="navCont">Contacts</a>
+  <span class="sp"></span>
+  <button type="button" id="btnNewContact">New contact</button>
+  <button type="button" class="p" id="btnNewDeal">New deal</button>
+</nav>
+<div id="demoBar" hidden><div><b>This is a demo with sample data.</b> Drag deals, add contacts and notes. Nothing is saved, and it resets when you leave.</div><button type="button" class="p" id="btnGetOwn">Get your own free CRM</button></div>
+<div id="status" role="status" aria-live="polite"></div>
+
+<main>
+  <section id="vLoading"><p class="hint">Opening Sheet CRM…</p></section>
+
+  <section id="vNoMcp" class="setup" hidden>
+    <h2>Open this page in Claude</h2>
+    <p>Sheet CRM reads and writes your Google Sheet through your own Google Sheets connection in Claude. That connection isn't available here.</p>
+    <p class="hint">Open the page on claude.ai or in the Claude app while signed in, with Google Sheets connected in Settings, Connectors.</p>
+  </section>
+
+  <section id="vConnect" class="setup" hidden>
+    <h2>Pick the sheet that holds your CRM</h2>
+    <p>Everything you add here is saved in a Google Sheet that you own. Nothing is kept anywhere else.</p>
+    <ol>
+      <li>Make a blank sheet at <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>, or use one you already have.</li>
+      <li>Copy its link from the address bar and paste it below.</li>
+      <li>Sheet CRM adds four tabs to it: Contacts, Deals, Stages and Notes.</li>
+    </ol>
+    <label for="inSheet">Google Sheet link</label>
+    <input id="inSheet" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off">
+    <label for="inCur">Currency for deal values</label>
+    <select id="inCur"></select>
+    <div class="row"><button class="p" type="button" id="btnUse">Use this sheet</button></div>
+    <p class="hint" id="connectMsg"></p>
+  </section>
+
+  <section id="vSetup" class="setup" hidden>
+    <h2>Set up this sheet</h2>
+    <p id="setupText"></p>
+    <p class="hint">Your existing tabs and data stay as they are.</p>
+    <div class="row"><button class="p" type="button" id="btnSetup">Add the CRM tabs</button><button type="button" id="btnOther">Use another sheet</button></div>
+  </section>
+
+  <section id="vError" class="setup" hidden>
+    <h2 id="errTitle">Couldn't reach your sheet</h2>
+    <p id="errText"></p>
+    <div class="row"><button class="p" type="button" id="btnRetry">Try again</button><button type="button" id="btnOther2">Use another sheet</button></div>
+  </section>
+
+  <section id="vPipe" hidden>
+    <div class="board" id="board"></div>
+    <p class="hint">Drag a deal to another stage, or open it to change its stage. Add or rename stages in the Stages tab of your sheet, then press Refresh.</p>
+  </section>
+
+  <section id="vCont" hidden>
+    <div class="tools"><input id="inSearch" type="search" placeholder="Search name, company, email or phone" aria-label="Search contacts"></div>
+    <div id="contWrap"></div>
+  </section>
+</main>
+<p class="privacy">Sheet CRM uses your own Google account to read and write the sheet you pick. Two people saving the same row at the same moment can overwrite each other.</p>
+
+<dialog id="dContact">
+  <div class="dh"><h3 id="dcTitle">Contact</h3><button type="button" data-close>Close</button></div>
+  <form class="db" id="fContact">
+    <div class="g2">
+      <div><label for="cName">Name</label><input id="cName" required></div>
+      <div><label for="cCompany">Company</label><input id="cCompany"></div>
+      <div><label for="cEmail">Email</label><input id="cEmail" type="email"></div>
+      <div><label for="cPhone">Phone</label><input id="cPhone" type="tel"></div>
+    </div>
+    <label for="cTags">Tags</label><input id="cTags" placeholder="e.g. referral, restaurant">
+    <div class="g2 xf" id="cExtra"></div>
+    <div class="row"><button class="p" type="submit">Save contact</button><button type="button" class="d" id="cDel">Delete</button></div>
+    <div id="cMore">
+      <div class="sec">Deals</div>
+      <div id="cDeals"></div>
+      <div class="row" style="margin-top:8px"><button type="button" id="cAddDeal">Add a deal for this contact</button></div>
+      <div class="sec">Notes</div>
+      <label for="cNote">New note</label><textarea id="cNote" placeholder="Called, sent the proposal, follow up on Monday…"></textarea>
+      <div class="row" style="margin-top:8px"><button type="button" id="cNoteAdd">Add note</button></div>
+      <div id="cNotes"></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dDeal">
+  <div class="dh"><h3 id="ddTitle">Deal</h3><button type="button" data-close>Close</button></div>
+  <form class="db" id="fDeal">
+    <label for="dTitle">Deal name</label><input id="dTitle" required placeholder="e.g. Annual plan for Café Rio">
+    <div class="g2">
+      <div><label for="dContact">Contact</label><select id="dContact"></select></div>
+      <div><label for="dNewContact">Or a new contact's name</label><input id="dNewContact"></div>
+      <div><label for="dValue">Value</label><input id="dValue" inputmode="decimal"></div>
+      <div><label for="dStage">Stage</label><select id="dStage"></select></div>
+      <div><label for="dClose">Expected close</label><input id="dClose" type="date"></div>
+    </div>
+    <div class="g2 xf" id="dExtra"></div>
+    <div class="row"><button class="p" type="submit">Save deal</button><button type="button" class="d" id="dDel">Delete</button></div>
+    <div id="dMore">
+      <div class="sec">Notes on this deal</div>
+      <label for="dNote">New note</label><textarea id="dNote"></textarea>
+      <div class="row" style="margin-top:8px"><button type="button" id="dNoteAdd">Add note</button></div>
+      <div id="dNotes"></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dSettings">
+  <div class="dh"><h3>Settings</h3><button type="button" data-close>Close</button></div>
+  <div class="db">
+    <label for="sSheet">Google Sheet link</label><input id="sSheet" autocomplete="off">
+    <label for="sCur">Currency</label><select id="sCur"></select>
+    <div class="row"><button class="p" type="button" id="sSave">Save</button><a id="sOpen" hidden target="_blank" rel="noopener" style="align-self:center">Open the sheet in Google Sheets</a></div>
+    <p class="hint">Stages live in the Stages tab: one row each with a name, an order number and a type (open, won or lost).</p>
+  </div>
+</dialog>
+
+<dialog id="dConfirm">
+  <div class="dh"><h3 id="qTitle">Are you sure?</h3></div>
+  <div class="db"><p id="qText"></p><div class="row"><button class="d" type="button" id="qYes">Delete</button><button type="button" id="qNo">Keep it</button></div></div>
+</dialog>
+
+<dialog id="dOwn">
+  <div class="dh"><h3>Get your own Sheet CRM</h3><button type="button" data-close>Close</button></div>
+  <div class="db">
+    <p>Your own copy saves everything to a Google Sheet in your Google Drive. It's free and open source.</p>
+    <ol>
+      <li>In Claude, connect Google Drive and Google Sheets in Settings, Connectors.</li>
+      <li>Add the Sheet CRM skill to Claude<span id="ownLink"></span>.</li>
+      <li>Tell Claude: "Set up my CRM". It asks what business you run, creates your sheet with stages that fit, and makes your own copy of this page.</li>
+    </ol>
+    <p class="hint">After that you can also just tell Claude things like "add Priya from Café Rio, 50,000 deal" or "who should I follow up with today?"</p>
+  </div>
+</dialog>
+
+<div id="toast" hidden><span id="toastText"></span><button type="button" id="toastBtn">Undo</button></div>
+
+<script>
+{
+/* CONFIG: the Sheet CRM skill sets these when it makes someone's own copy */
+const DEMO = false;          // true = sample data only, no Google connection
+const PRESET_SHEET = "";     // a Google Sheet ID to open straight away
+const SKILL_URL = "https://github.com/devamish/sheet-crm";        // where people get the Sheet CRM skill
+/* END CONFIG */
+const S = "Google Sheets";
+const TABS = {
+  Contacts: ["ID","Name","Company","Email","Phone","Tags","Created","Updated"],
+  Deals: ["ID","Title","Contact ID","Value","Stage","Close date","Created","Updated"],
+  Stages: ["Name","Order","Type"],
+  Notes: ["ID","Contact ID","Deal ID","Note","Created"]
+};
+const STD = { Contacts: ["id","name","company","email","phone","tags","created","updated"], Deals: ["id","title","contactid","value","stage","closedate","created","updated"] };
+const DEF_STAGES = [["Lead",1,"open"],["Contacted",2,"open"],["Proposal",3,"open"],["Negotiation",4,"open"],["Won",5,"won"],["Lost",6,"lost"]];
+const CURS = ["USD","INR","EUR","GBP","AED","SAR","BRL","IDR","AUD","CAD","SGD"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, "");
+const q = t => "'" + t + "'";
+const colL = n => { let s = ""; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+const pad = n => String(n).padStart(2, "0");
+const now = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const mkid = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const num = v => { const n = Number(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : 0; };
+
+let mcp = null, db = null, uid = null;
+let cfg = { sheet: "", cur: "USD" };
+let meta = { title: "", ids: {} };
+let heads = {}, data = { Contacts: [], Deals: [], Stages: [], Notes: [] };
+let editing = null, queue = Promise.resolve(), pendingWrites = 0, undoFn = null, toastTimer = 0;
+
+for (const sel of [$("inCur"), $("sCur")]) sel.innerHTML = CURS.map(c => `<option>${c}</option>`).join("");
+
+const VIEWS = ["vLoading","vNoMcp","vConnect","vSetup","vError","vPipe","vCont"];
+function show(v) {
+  VIEWS.forEach(x => $(x).hidden = x !== v);
+  const ready = v === "vPipe" || v === "vCont";
+  $("nav").hidden = !ready; $("figs").hidden = !ready; $("btnRefresh").hidden = !ready || DEMO;
+}
+function status(t, err) { $("status").textContent = t || ""; $("status").className = err ? "err" : ""; }
+
+function money(v) {
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency: cfg.cur || "USD", maximumFractionDigits: 0 }).format(v); }
+  catch { return Math.round(v).toLocaleString(); }
+}
+
+/* ---------- connector calls ---------- */
+async function call(tool, input) {
+  const r = await mcp.callTool(S, tool, input, { cache: false });
+  let p = r.payload;
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch {} }
+  return p || {};
+}
+function explain(e) {
+  const c = e && e.code;
+  if (c === "server_not_connected") return ["Google Sheets isn't connected", "Connect Google Sheets in claude.ai Settings, Connectors, then press Try again."];
+  if (c === "needs_reauth") return ["Google Sheets needs a fresh sign-in", "Reconnect Google Sheets in claude.ai Settings, Connectors, then press Try again."];
+  if (c === "not_in_manifest" || c === "approval_required") return ["Sheet CRM needs your OK", "Allow Google Sheets for this page when Claude asks. Press Try again to be asked again."];
+  if (c === "blocked_by_policy") return ["Google Sheets isn't available here", "This page can't use Google Sheets for your account."];
+  if (c === "selection_required") return ["Pick a Google Sheets connection", "You have more than one Google Sheets connection. Choose one when Claude asks, then press Try again."];
+  if (c === "tool_error") return ["Google Sheets refused that", "Check that the link is right and that your Google account can edit this sheet. Google said: " + String(e.message || "").slice(0, 300)];
+  if (c === "server_unavailable" || c === "upstream_error") return ["Google Sheets didn't answer", "This is usually brief. Press Try again in a moment."];
+  if (c === "gone") return ["That row has moved or been deleted", "Someone changed the sheet. Press Refresh to load the latest."];
+  return ["Something went wrong", String((e && e.message) || e || "").slice(0, 300)];
+}
+function fail(e) {
+  const [t, x] = explain(e);
+  $("errTitle").textContent = t; $("errText").textContent = x; show("vError"); status("");
+}
+
+/* ---------- settings storage (private to each person) ---------- */
+const LS = "sheetcrm.cfg";
+async function loadCfg() {
+  try {
+    if (db && uid) {
+      const snap = await Promise.race([db.doc(`data/users/${uid}/settings`).get(), new Promise((_, r) => setTimeout(() => r("t"), 10000))]);
+      if (snap && snap.exists) { cfg = { ...cfg, ...snap.data() }; return; }
+    }
+  } catch {}
+  try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s) cfg = { ...cfg, ...s }; } catch {}
+}
+async function saveCfg() {
+  try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch {}
+  try { if (db && uid) await db.doc(`data/users/${uid}/settings`).set({ sheet: cfg.sheet, cur: cfg.cur }); } catch {}
+}
+function parseSheet(s) {
+  s = String(s || "").trim();
+  const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (m) return m[1];
+  return /^[a-zA-Z0-9_-]{20,}$/.test(s) ? s : "";
+}
+function sheetUrl() { return "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(cfg.sheet) + "/edit"; }
+
+/* ---------- rows ---------- */
+function rowObj(t, r) { const o = { _raw: r.slice() }; heads[t].forEach((h, i) => { o[key(h)] = r[i] ?? ""; }); return o; }
+function toRow(t, o) {
+  return heads[t].map((h, i) => { const k = key(h); let v = k in o ? o[k] : (o._raw ? o._raw[i] ?? "" : ""); if (k === "value") return v === "" ? "" : num(v); return v == null ? "" : v; });
+}
+function missingCols(t, head) { const have = head.map(key); return TABS[t].filter(h => !have.includes(key(h))); }
+
+async function loadAll(quiet) {
+  if (!quiet) { show("vLoading"); }
+  status("Loading your sheet…");
+  try {
+    const m = await call("get_spreadsheet", { spreadsheetId: cfg.sheet, fields: ["properties.title", "sheets.properties.sheetId", "sheets.properties.title"] });
+    const c = m.content || m;
+    meta = { title: (c.properties && c.properties.title) || "Your sheet", ids: {} };
+    (c.sheets || []).forEach(s => { meta.ids[s.properties.title] = s.properties.sheetId; });
+    renderSheetName();
+    const names = Object.keys(TABS);
+    const missTabs = names.filter(t => !(t in meta.ids));
+    if (missTabs.length) return showSetup(missTabs, []);
+    const res = await Promise.all(names.map(t => call("get_values", { spreadsheetId: cfg.sheet, range: q(t) + "!A1:Z5000" })));
+    const missCols = [];
+    names.forEach((t, i) => {
+      const v = res[i].values || [];
+      heads[t] = v[0] && v[0].length ? v[0] : [];
+      if (missingCols(t, heads[t]).length) missCols.push(t);
+      data[t] = v.slice(1).filter(r => r.some(x => x !== "" && x != null));
+    });
+    if (missCols.length) return showSetup([], missCols);
+    names.forEach(t => { data[t] = data[t].map(r => rowObj(t, r)); });
+    data.Stages.sort((a, b) => num(a.order) - num(b.order));
+    status("Up to date with " + meta.title);
+    route();
+  } catch (e) { fail(e); }
+}
+function renderSheetName() {
+  const el = $("sheetName"); el.textContent = "";
+  if (!cfg.sheet) { el.textContent = "Your Google Sheet is the database"; return; }
+  el.append("Saved in ");
+  const a = document.createElement("a"); a.href = sheetUrl(); a.target = "_blank"; a.rel = "noopener"; a.textContent = meta.title || "your Google Sheet";
+  el.append(a);
+  $("sOpen").href = sheetUrl(); $("sOpen").hidden = false;
+}
+function showSetup(tabs, cols) {
+  const parts = [];
+  if (tabs.length) parts.push("Sheet CRM will add these tabs to " + (meta.title || "your sheet") + ": " + tabs.join(", ") + ".");
+  if (cols.length) parts.push("It will also add the missing column headings to: " + cols.join(", ") + ".");
+  $("setupText").textContent = parts.join(" ");
+  show("vSetup"); status("");
+}
+async function setup() {
+  $("btnSetup").disabled = true; status("Setting up your sheet…");
+  try {
+    const miss = Object.keys(TABS).filter(t => !(t in meta.ids));
+    if (miss.length) await call("update_spreadsheet", { spreadsheetId: cfg.sheet, requests: miss.map(t => ({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } })) });
+    for (const t of Object.keys(TABS)) {
+      const v = ((await call("get_values", { spreadsheetId: cfg.sheet, range: q(t) + "!A1:Z1" })).values || [])[0] || [];
+      const add = missingCols(t, v);
+      const head = [...v, ...add];
+      if (add.length) await call("update_values", { spreadsheetId: cfg.sheet, range: q(t) + "!A1:" + colL(head.length - 1) + "1", values: [head] });
+      heads[t] = head;
+    }
+    const st = await call("get_values", { spreadsheetId: cfg.sheet, range: q("Stages") + "!A2:Z" });
+    if (!(st.values || []).some(r => r.some(x => x !== ""))) {
+      const rows = DEF_STAGES.map(([name, order, type]) => toRow("Stages", { name, order, type }));
+      await call("append_values", { spreadsheetId: cfg.sheet, range: q("Stages") + "!A1", values: rows });
+    }
+    await loadAll();
+  } catch (e) { fail(e); }
+  $("btnSetup").disabled = false;
+}
+
+/* ---------- writes: one at a time, re-finding the row by ID ---------- */
+function enqueue(fn) {
+  if (DEMO) return Promise.resolve();
+  pendingWrites++; status("Saving to your sheet…");
+  const p = queue.then(fn);
+  queue = p.catch(() => {});
+  return p.then(r => { if (--pendingWrites === 0) status("Saved to " + meta.title); return r; },
+    e => { pendingWrites--; const [t, x] = explain(e); status(t + ". " + x, true); throw e; });
+}
+async function findRow(t, id) {
+  const ci = heads[t].map(key).indexOf("id");
+  const L = colL(ci);
+  const v = (await call("get_values", { spreadsheetId: cfg.sheet, range: q(t) + "!" + L + "1:" + L + "5000" })).values || [];
+  const i = v.findIndex((r, j) => j > 0 && r[0] === id);
+  if (i < 0) throw { code: "gone" };
+  return i + 1;
+}
+function add(t, o) {
+  o.id = o.id || mkid(t[0].toLowerCase());
+  o.created = o.created || now();
+  if (heads[t].map(key).includes("updated")) o.updated = now();
+  data[t].push(o); render();
+  return enqueue(() => call("append_values", { spreadsheetId: cfg.sheet, range: q(t) + "!A1", values: [toRow(t, o)] }))
+    .catch(e => { data[t] = data[t].filter(x => x !== o); render(); throw e; });
+}
+function update(t, o, before) {
+  if (heads[t].map(key).includes("updated")) o.updated = now();
+  render();
+  return enqueue(async () => {
+    const r = await findRow(t, o.id);
+    await call("update_values", { spreadsheetId: cfg.sheet, range: q(t) + "!A" + r + ":" + colL(heads[t].length - 1) + r, values: [toRow(t, o)] });
+  }).catch(e => { if (before) Object.assign(o, before); render(); throw e; });
+}
+function remove(t, o) {
+  const i = data[t].indexOf(o);
+  data[t] = data[t].filter(x => x !== o); render();
+  return enqueue(async () => {
+    const r = await findRow(t, o.id);
+    await call("update_spreadsheet", { spreadsheetId: cfg.sheet, requests: [{ deleteDimension: { range: { sheetId: meta.ids[t], dimension: "ROWS", startIndex: r - 1, endIndex: r } } }] });
+  }).catch(e => { data[t].splice(Math.max(0, i), 0, o); render(); throw e; });
+}
+
+/* ---------- extra columns the person added to their sheet ---------- */
+function extras(t) { return (heads[t] || []).filter(h => h && !STD[t].includes(key(h))); }
+function drawExtra(t, box, o) {
+  $(box).innerHTML = extras(t).map((h, i) => `<div><label for="${box}${i}">${esc(h)}</label><input id="${box}${i}" data-k="${esc(key(h))}"></div>`).join("");
+  $(box).querySelectorAll("input").forEach(inp => { inp.value = o ? (o[inp.dataset.k] ?? "") : ""; });
+}
+function readExtra(box) { const v = {}; $(box).querySelectorAll("input").forEach(inp => { v[inp.dataset.k] = inp.value.trim(); }); return v; }
+
+/* ---------- lookups ---------- */
+const contact = id => data.Contacts.find(c => c.id === id);
+const stageType = name => { const s = data.Stages.find(x => x.name === name); return s ? String(s.type || "open").toLowerCase() : "open"; };
+function stageNames() {
+  const names = data.Stages.map(s => s.name).filter(Boolean);
+  data.Deals.forEach(d => { if (d.stage && !names.includes(d.stage)) names.push(d.stage); });
+  if (!names.length) names.push("Lead");
+  return names;
+}
+
+/* ---------- render ---------- */
+function render() { renderFigs(); if (!$("vPipe").hidden) renderBoard(); if (!$("vCont").hidden) renderContacts(); }
+function renderFigs() {
+  let open = 0, openN = 0, won = 0;
+  data.Deals.forEach(d => { const t = stageType(d.stage); if (t === "won") won += num(d.value); else if (t !== "lost") { open += num(d.value); openN++; } });
+  $("fOpen").textContent = money(open); $("fDeals").textContent = openN; $("fWon").textContent = money(won); $("fContacts").textContent = data.Contacts.length;
+}
+function renderBoard() {
+  const t0 = today();
+  $("board").innerHTML = stageNames().map(name => {
+    const ds = data.Deals.filter(d => (d.stage || stageNames()[0]) === name);
+    const tot = ds.reduce((s, d) => s + num(d.value), 0);
+    const type = stageType(name);
+    return `<div class="col ${type}" data-stage="${esc(name)}"><div class="colh"><b>${esc(name)}</b><span>${ds.length} · ${esc(money(tot))}</span></div>` +
+      (ds.length ? ds.map(d => {
+        const c = contact(d.contactid);
+        const late = d.closedate && d.closedate < t0 && type === "open";
+        return `<div role="button" tabindex="0" class="deal" draggable="true" data-id="${esc(d.id)}"><span class="t">${esc(d.title || "Untitled deal")}</span>` +
+          (c ? `<span class="c">${esc(c.name)}${c.company ? " · " + esc(c.company) : ""}</span>` : "") +
+          `<span class="m"><span class="v">${esc(money(num(d.value)))}</span>${d.closedate ? `<span class="${late ? "late" : ""}">${late ? "Was due " : "Close "}${esc(d.closedate)}</span>` : ""}</span></div>`;
+      }).join("") : `<div class="empty">No deals here yet</div>`) + `</div>`;
+  }).join("");
+}
+function renderContacts() {
+  const s = $("inSearch").value.trim().toLowerCase();
+  const list = data.Contacts.filter(c => !s || [c.name, c.company, c.email, c.phone, c.tags].join(" ").toLowerCase().includes(s))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  if (!data.Contacts.length) { $("contWrap").innerHTML = `<div class="setup" style="margin:0"><h2>No contacts yet</h2><p>Add your first customer or lead with New contact. They'll appear as a row in the Contacts tab of your sheet.</p></div>`; return; }
+  if (!list.length) { $("contWrap").innerHTML = `<p class="hint">No contact matches that search.</p>`; return; }
+  $("contWrap").innerHTML = `<table class="stack"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Open deals</th></tr></thead><tbody>` +
+    list.map(c => {
+      const n = data.Deals.filter(d => d.contactid === c.id && stageType(d.stage) === "open").length;
+      return `<tr data-id="${esc(c.id)}" tabindex="0"><td>${esc(c.name)}</td><td>${esc(c.company)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${n}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+}
+function route() {
+  const h = location.hash === "#contacts" ? "contacts" : "pipeline";
+  show(h === "contacts" ? "vCont" : "vPipe");
+  $("navPipe").setAttribute("aria-current", h === "pipeline" ? "page" : "false");
+  $("navCont").setAttribute("aria-current", h === "contacts" ? "page" : "false");
+  render();
+}
+
+/* ---------- dialogs ---------- */
+function openContact(c) {
+  editing = c || null;
+  $("dcTitle").textContent = c ? (c.name || "Contact") : "New contact";
+  $("cName").value = c ? c.name : ""; $("cCompany").value = c ? c.company : ""; $("cEmail").value = c ? c.email : "";
+  $("cPhone").value = c ? c.phone : ""; $("cTags").value = c ? c.tags : ""; $("cNote").value = "";
+  drawExtra("Contacts", "cExtra", c);
+  $("cDel").hidden = !c; $("cMore").hidden = !c;
+  if (c) renderContactMore(c);
+  $("dContact").showModal();
+}
+function noteHtml(n) { return `<div class="note"><small>${esc(n.created)}</small>${esc(n.note)}</div>`; }
+function renderContactMore(c) {
+  const ds = data.Deals.filter(d => d.contactid === c.id);
+  $("cDeals").innerHTML = ds.length ? ds.map(d => `<div class="mini"><span>${esc(d.title)} · ${esc(d.stage)} · ${esc(money(num(d.value)))}</span><button type="button" data-deal="${esc(d.id)}">Open</button></div>`).join("") : `<p class="hint">No deals yet.</p>`;
+  const ns = data.Notes.filter(n => n.contactid === c.id).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+  $("cNotes").innerHTML = ns.map(noteHtml).join("") || `<p class="hint">No notes yet.</p>`;
+}
+function openDeal(d, contactId) {
+  editing = d || null;
+  $("ddTitle").textContent = d ? (d.title || "Deal") : "New deal";
+  $("dContact").innerHTML = `<option value="">No contact</option>` + data.Contacts.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    .map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.company ? " · " + esc(c.company) : ""}</option>`).join("");
+  $("dStage").innerHTML = stageNames().map(n => `<option>${esc(n)}</option>`).join("");
+  $("dTitle").value = d ? d.title : ""; $("dContact").value = d ? (d.contactid || "") : (contactId || "");
+  $("dNewContact").value = ""; $("dValue").value = d && d.value !== "" ? num(d.value) : "";
+  $("dStage").value = d ? (d.stage || stageNames()[0]) : stageNames()[0];
+  $("dClose").value = d && /^\d{4}-\d{2}-\d{2}$/.test(d.closedate) ? d.closedate : "";
+  drawExtra("Deals", "dExtra", d);
+  $("dNote").value = ""; $("dDel").hidden = !d; $("dMore").hidden = !d;
+  if (d) renderDealNotes(d);
+  $("dDeal").showModal();
+}
+function renderDealNotes(d) {
+  const ns = data.Notes.filter(n => n.dealid === d.id).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+  $("dNotes").innerHTML = ns.map(noteHtml).join("") || `<p class="hint">No notes yet.</p>`;
+}
+function ask(title, text) {
+  return new Promise(res => {
+    $("qTitle").textContent = title; $("qText").textContent = text;
+    const done = v => { $("dConfirm").close(); $("qYes").onclick = $("qNo").onclick = null; res(v); };
+    $("qYes").onclick = () => done(true); $("qNo").onclick = () => done(false);
+    $("dConfirm").showModal();
+  });
+}
+function toast(text, undo) {
+  clearTimeout(toastTimer); undoFn = undo || null;
+  $("toastText").textContent = text; $("toastBtn").hidden = !undo; $("toast").hidden = false;
+  toastTimer = setTimeout(() => { $("toast").hidden = true; undoFn = null; }, 8000);
+}
+
+/* ---------- events ---------- */
+addEventListener("hashchange", () => { if (!$("nav").hidden) route(); });
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+$("btnNewContact").onclick = () => openContact(null);
+$("btnNewDeal").onclick = () => openDeal(null);
+$("btnRefresh").onclick = () => loadAll(true);
+$("btnRetry").onclick = () => loadAll();
+$("btnSetup").onclick = setup;
+const toConnect = () => { $("inSheet").value = ""; $("inCur").value = cfg.cur || "USD"; show("vConnect"); status(""); };
+$("btnOther").onclick = toConnect; $("btnOther2").onclick = toConnect;
+$("inSearch").oninput = renderContacts;
+$("toastBtn").onclick = () => { const f = undoFn; $("toast").hidden = true; undoFn = null; if (f) f(); };
+
+$("btnUse").onclick = async () => {
+  const id = parseSheet($("inSheet").value);
+  if (!id) { $("connectMsg").textContent = "That doesn't look like a Google Sheets link. It should contain /spreadsheets/d/."; return; }
+  cfg.sheet = id; cfg.cur = $("inCur").value; $("connectMsg").textContent = "";
+  await saveCfg(); loadAll();
+};
+$("btnSettings").onclick = () => { $("sSheet").value = cfg.sheet ? sheetUrl() : ""; $("sCur").value = cfg.cur || "USD"; $("dSettings").showModal(); };
+$("sSave").onclick = async () => {
+  const raw = $("sSheet").value.trim();
+  const id = raw ? parseSheet(raw) : "";
+  cfg.cur = $("sCur").value;
+  const changed = id && id !== cfg.sheet;
+  if (raw && !id) { $("sSheet").focus(); return; }
+  if (changed) cfg.sheet = id;
+  await saveCfg(); $("dSettings").close();
+  if (!mcp) return;
+  if (changed) loadAll(); else if (cfg.sheet) render(); else toConnect();
+};
+
+$("board").addEventListener("click", e => { const b = e.target.closest(".deal"); if (b) openDeal(data.Deals.find(d => d.id === b.dataset.id)); });
+$("board").addEventListener("keydown", e => { const b = e.target.closest(".deal"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDeal(data.Deals.find(d => d.id === b.dataset.id)); } });
+$("board").addEventListener("dragstart", e => { const b = e.target.closest(".deal"); if (b) { e.dataTransfer.setData("text/plain", b.dataset.id); e.dataTransfer.effectAllowed = "move"; } });
+$("board").addEventListener("dragover", e => { const c = e.target.closest(".col"); if (c) { e.preventDefault(); document.querySelectorAll(".col.over").forEach(x => x !== c && x.classList.remove("over")); c.classList.add("over"); } });
+$("board").addEventListener("dragleave", e => { const c = e.target.closest(".col"); if (c && !c.contains(e.relatedTarget)) c.classList.remove("over"); });
+$("board").addEventListener("drop", e => {
+  const c = e.target.closest(".col"); if (!c) return;
+  e.preventDefault(); c.classList.remove("over");
+  const d = data.Deals.find(x => x.id === e.dataTransfer.getData("text/plain"));
+  if (!d || d.stage === c.dataset.stage) return;
+  const before = { stage: d.stage, updated: d.updated };
+  d.stage = c.dataset.stage;
+  update("Deals", d, before).catch(() => {});
+});
+$("contWrap").addEventListener("click", e => { const r = e.target.closest("tr[data-id]"); if (r) openContact(contact(r.dataset.id)); });
+$("contWrap").addEventListener("keydown", e => { const r = e.target.closest("tr[data-id]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openContact(contact(r.dataset.id)); } });
+
+$("fContact").onsubmit = e => {
+  e.preventDefault();
+  const v = { name: $("cName").value.trim(), company: $("cCompany").value.trim(), email: $("cEmail").value.trim(), phone: $("cPhone").value.trim(), tags: $("cTags").value.trim(), ...readExtra("cExtra") };
+  if (!v.name) return;
+  if (editing) { const before = {}; Object.keys(v).concat("updated").forEach(k => before[k] = editing[k]); Object.assign(editing, v); update("Contacts", editing, before).catch(() => {}); }
+  else add("Contacts", v).catch(() => {});
+  $("dContact").close();
+};
+$("cDel").onclick = async () => {
+  const c = editing; if (!c) return;
+  $("dContact").close();
+  if (!(await ask("Delete " + (c.name || "this contact") + "?", "This removes their row from the Contacts tab. Their deals and notes stay in the sheet."))) return;
+  remove("Contacts", c).then(() => toast("Contact deleted", () => { delete c._raw; add("Contacts", c).catch(() => {}); })).catch(() => {});
+};
+$("cAddDeal").onclick = () => { const c = editing; $("dContact").close(); openDeal(null, c && c.id); };
+$("cDeals").addEventListener("click", e => { const b = e.target.closest("[data-deal]"); if (b) { $("dContact").close(); openDeal(data.Deals.find(d => d.id === b.dataset.deal)); } });
+$("cNoteAdd").onclick = () => {
+  const t = $("cNote").value.trim(); if (!t || !editing) return;
+  const c = editing; $("cNote").value = "";
+  add("Notes", { contactid: c.id, dealid: "", note: t }).catch(() => {});
+  renderContactMore(c);
+};
+
+$("fDeal").onsubmit = async e => {
+  e.preventDefault();
+  const title = $("dTitle").value.trim(); if (!title) return;
+  let contactid = $("dContact").value;
+  const newName = $("dNewContact").value.trim();
+  const v = { title, value: $("dValue").value.trim() === "" ? "" : num($("dValue").value), stage: $("dStage").value, closedate: $("dClose").value, ...readExtra("dExtra") };
+  const d = editing;
+  $("dDeal").close();
+  if (newName) { const c = { name: newName, company: "", email: "", phone: "", tags: "" }; try { await add("Contacts", c); contactid = c.id; } catch { return; } }
+  v.contactid = contactid;
+  if (d) { const before = {}; Object.keys(v).concat("updated").forEach(k => before[k] = d[k]); Object.assign(d, v); update("Deals", d, before).catch(() => {}); }
+  else add("Deals", v).catch(() => {});
+};
+$("dDel").onclick = async () => {
+  const d = editing; if (!d) return;
+  $("dDeal").close();
+  if (!(await ask("Delete " + (d.title || "this deal") + "?", "This removes its row from the Deals tab. Its notes stay in the sheet."))) return;
+  remove("Deals", d).then(() => toast("Deal deleted", () => { delete d._raw; add("Deals", d).catch(() => {}); })).catch(() => {});
+};
+$("dNoteAdd").onclick = () => {
+  const t = $("dNote").value.trim(); if (!t || !editing) return;
+  const d = editing; $("dNote").value = "";
+  add("Notes", { contactid: d.contactid || "", dealid: d.id, note: t }).catch(() => {});
+  renderDealNotes(d);
+};
+
+addEventListener("claude:export", e => {
+  e.detail.setRows("#contWrap", data.Contacts.map(c => ({ Name: c.name, Company: c.company, Email: c.email, Phone: c.phone, Tags: c.tags })));
+});
+
+/* ---------- demo sample data ---------- */
+function loadDemo() {
+  const pad = n => String(n).padStart(2, "0");
+  const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`; };
+  const at = n => d(n) + " 10:30";
+  cfg.cur = "USD"; meta = { title: "Sample data", ids: {} };
+  heads = { Contacts: [...TABS.Contacts, "Source"], Deals: TABS.Deals.slice(), Stages: TABS.Stages.slice(), Notes: TABS.Notes.slice() };
+  data.Stages = DEF_STAGES.map(([name, order, type]) => ({ name, order, type }));
+  const C = [["c1","Maya Fernandes","Harbor Bakery","maya@example.com","+1 555 0101","bakery","Instagram"],["c2","Omar Haddad","Haddad Dental","omar@example.com","+1 555 0102","clinic","Referral"],["c3","Lucas Pereira","Pereira Realty","lucas@example.com","+1 555 0103","real estate","Website"],["c4","Sara Lim","Lim Yoga Studio","sara@example.com","+1 555 0104","fitness","Google Maps"],["c5","Daniel Okafor","Okafor Logistics","daniel@example.com","+1 555 0105","logistics","Referral"],["c6","Priya Nair","Café Rio","priya@example.com","+1 555 0106","restaurant","Walk-in"]];
+  data.Contacts = C.map(([id,name,company,email,phone,tags,source], i) => ({ id, name, company, email, phone, tags, source, created: at(-30 + i), updated: at(-2) }));
+  const D = [["d1","Website redesign","c1",2400,"Proposal",6],["d2","Booking system","c2",5200,"Negotiation",3],["d3","Listings site","c3",3800,"Lead",21],["d4","Class schedule app","c4",1500,"Contacted",10],["d5","Fleet dashboard","c5",9000,"Won",-4],["d6","Online menu and orders","c6",1800,"Proposal",-2],["d7","Monthly support","c2",600,"Lost",-12]];
+  data.Deals = D.map(([id,title,contactid,value,stage,n]) => ({ id, title, contactid, value, stage, closedate: d(n), created: at(-20), updated: at(-1) }));
+  data.Notes = [
+    { id: "n1", contactid: "c2", dealid: "d2", note: "Wants online booking plus WhatsApp reminders. Sent pricing for both.", created: at(-3) },
+    { id: "n2", contactid: "c6", dealid: "d6", note: "Liked the menu mockup. Waiting on her partner's OK.", created: at(-1) },
+    { id: "n3", contactid: "c1", dealid: "", note: "Met at the market. Busy on weekends, call on weekdays.", created: at(-8) }
+  ];
+  $("demoBar").hidden = false; $("btnSettings").hidden = true;
+  if (SKILL_URL && /^https:\/\//.test(SKILL_URL)) { const a = document.createElement("a"); a.href = SKILL_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "from GitHub"; $("ownLink").append(" (", a, ")"); }
+  $("sheetName").textContent = "Demo with sample data";
+  status("");
+  route();
+  $("btnRefresh").hidden = true;
+}
+$("btnGetOwn").onclick = () => $("dOwn").showModal();
+
+/* ---------- boot ---------- */
+(async () => {
+  if (DEMO) { loadDemo(); return; }
+  const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+  [mcp, db] = await Promise.all([use("mcp"), use("db")]);
+  const user = await use("user");
+  try { uid = user ? await user.id() : null; } catch { uid = null; }
+  await loadCfg();
+  if (!cfg.sheet && PRESET_SHEET) cfg.sheet = PRESET_SHEET;
+  $("inCur").value = cfg.cur || "USD";
+  renderSheetName();
+  if (!mcp) { show("vNoMcp"); return; }
+  if (!cfg.sheet) { show("vConnect"); return; }
+  loadAll();
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#inSheet,#inCur,#inSearch').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
