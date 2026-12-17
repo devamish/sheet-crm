@@ -20,3 +20,7 @@ The page saves contacts, deals, stages and notes in its own built-in storage in 
 ## License
 
 MIT
+
+---
+
+Built by [Amish Thaker](https://amishthaker.dev)

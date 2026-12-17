@@ -137,7 +137,10 @@ dialog.panel[open]{animation:slide .18s ease-out}
 #toast button{min-height:32px;background:transparent;color:inherit;border-color:currentColor;box-shadow:none}
 #toast[hidden],[hidden]{display:none!important}
 .hint{font-size:13px;color:var(--mute)}
-.privacy{font-size:12px;color:var(--mute);padding:0 28px 24px;margin:0}
+.privacy{font-size:12px;color:var(--mute);padding:0 28px 8px;margin:0}
+.credit{font-size:12px;color:var(--mute);padding:0 28px 24px;margin:0}
+.credit a{color:var(--mute);text-decoration:underline}
+.credit a:hover{color:var(--ink)}
 @media(max-width:860px){
 .app{grid-template-columns:minmax(0,1fr)}
 .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;border-right:0;border-bottom:1px solid var(--line)}
@@ -147,7 +150,7 @@ nav{flex-direction:row;order:3;width:100%}
 nav a{flex:1;justify-content:center}
 .sidebtns{flex-direction:row}
 .sidebtns button{width:auto}
-.topbar,.figs,main,#status,.privacy{padding-left:16px;padding-right:16px}
+.topbar,.figs,main,#status,.privacy,.credit{padding-left:16px;padding-right:16px}
 #demoBar{margin:12px 16px 0}
 .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .acts input{width:100%}
@@ -255,6 +258,7 @@ nav a{flex:1;justify-content:center}
   </section>
 </main>
 <p class="privacy">Your CRM is saved in this page's own storage in Claude. Anyone you share the page with can see it, and people you make Contributor or Editor can change it.</p>
+<p class="credit">Built by <a href="https://amishthaker.dev" target="_blank" rel="noopener">Amish Thaker</a></p>
 </div>
 </div>
 
