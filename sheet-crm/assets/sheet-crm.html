@@ -7,128 +7,171 @@
 <meta name="claude:search" content="A free, simple CRM whose database is your own Google Sheet. Track contacts, deals and notes, and move deals across a pipeline board from lead to won or lost. Every change is written straight into Contacts, Deals, Stages and Notes tabs in the sheet. Also known as a sales pipeline, deal tracker or Google Sheets CRM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f6e9e4);--mute:light-dark(#6b5650,#c4aea6);--card:light-dark(#fff7f4,#2a201c);--line:light-dark(#efc2b6,#40312b);--teal:light-dark(#0d7680,#4fb7bf);--claret:light-dark(#990f3d,#ff86ab);--band:light-dark(#1a1817,#0f0b09);--bandink:#ffe3dc}
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f8,#0f1012);--side:light-dark(#fbfbfc,#141518);--card:light-dark(#ffffff,#1b1c20);--col:light-dark(#f1f1f3,#17181b);--ink:light-dark(#18181b,#ededf0);--mute:light-dark(#6b6b76,#9d9da8);--line:light-dark(#e5e5ea,#2a2b31);--acc:light-dark(#2563eb,#6ea0ff);--accbg:light-dark(#eef3ff,#1a2440);--won:light-dark(#16a34a,#4ade80);--lost:light-dark(#dc2626,#f87171);--warn:light-dark(#b45309,#fbbf24);--sh:0 1px 2px light-dark(#0000000d,#0000004d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-a{color:inherit}
-button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
-button.p{background:var(--teal);border-color:var(--teal);color:#fff}
-button.d{border-color:var(--claret);color:var(--claret)}
-button.q{border-color:transparent;text-decoration:underline;padding:0 8px}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select,textarea{font:inherit;font-size:15px;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;box-shadow:var(--sh);transition:background .12s,border-color .12s}
+button:hover{border-color:light-dark(#cfcfd6,#3a3b42)}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.p:hover{filter:brightness(1.06)}
+button.d{color:var(--lost)}
+button.g{background:transparent;border-color:transparent;box-shadow:none;justify-content:flex-start;width:100%;color:var(--mute)}
+button.g:hover{background:light-dark(#eeeef1,#1e1f23);color:var(--ink)}
+button.q{border-color:transparent;box-shadow:none;background:transparent;text-decoration:underline;padding:0 8px}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card)}
-textarea{min-height:88px;resize:vertical}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1400px;margin:0 auto}
-h1{font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
-.sub{font-size:14px;opacity:.85;margin-top:4px}
-.sub a{color:var(--bandink)}
-header button{border-color:var(--bandink);color:var(--bandink)}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;max-width:1400px;margin:18px auto 0;border-top:1px solid #ffe3dc33}
-.fig{padding:12px 0 14px}
-.fig b{display:block;font-size:clamp(22px,3.4vw,32px);font-weight:800;line-height:1.1}
-.fig span{font-size:13px;opacity:.8}
-.fig.a b{color:#7fd6dd}
-@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 6px}
-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;text-decoration:none;font-weight:600}
-nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
-nav .sp{flex:1}
-#status{font-size:14px;color:var(--mute);max-width:1400px;margin:0 auto;padding:0 max(4vw,16px);min-height:22px}
-#status.err{color:var(--claret);font-weight:600}
-main{max-width:1400px;margin:0 auto;padding:8px max(4vw,16px) 48px}
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
-.col{scroll-snap-align:start;background:light-dark(#ffd2c6,#251b17);border-radius:12px;padding:10px;min-height:340px;display:flex;flex-direction:column;gap:8px}
-.col.over{outline:3px dashed var(--teal);outline-offset:-3px}
-.colh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:2px 4px 6px;border-bottom:2px solid var(--ink)}
-.colh b{font-weight:800}
-.colh span{font-size:13px;color:var(--mute)}
-.col.won .colh{border-color:var(--teal)}.col.lost .colh{border-color:var(--claret)}
-.deal{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;font-weight:400;min-height:0;display:block}
-.deal:hover{border-color:var(--ink)}
-.deal .t{font-weight:600;display:block}
-.deal .c{font-size:14px;color:var(--mute);display:block}
-.deal .m{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:6px}
-.deal .v{font-weight:800}
-.late{color:var(--claret);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin:12px 0 4px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;padding:16px 12px;background:var(--side);border-right:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;padding:0 4px}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--won);color:#fff}
+.logo svg{width:18px;height:18px}
+h1{font-size:15px;font-weight:700;margin:0;line-height:1.2}
+.sub{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub a{color:var(--mute)}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:8px;text-decoration:none;color:var(--mute);font-weight:500}
+nav a:hover{background:light-dark(#eeeef1,#1e1f23);color:var(--ink)}
+nav a[aria-current=page]{background:light-dark(#ebebef,#222328);color:var(--ink)}
+nav .cnt{margin-left:auto;font-size:12px;color:var(--mute)}
+.side .sp{flex:1}
+.sidebtns{display:flex;flex-direction:column;gap:2px}
+.mainwrap{display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 28px 0}
+.topbar h2{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acts input{width:240px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 28px 0}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:var(--sh)}
+.fig span{display:block;font-size:13px;color:var(--mute)}
+.fig b{display:block;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.fig b.won{color:var(--won)}
+#status{font-size:13px;color:var(--mute);padding:8px 28px 0;min-height:30px}
+#status.err{color:var(--lost);font-weight:500}
+main{padding:4px 28px 40px;flex:1}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(264px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;align-items:start}
+.col{scroll-snap-align:start;background:var(--col);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:360px;border-top:3px solid var(--sc)}
+.col.over{outline:2px dashed var(--acc);outline-offset:-2px;background:var(--accbg)}
+.colh{display:flex;flex-direction:column;gap:2px;padding:4px 6px 4px}
+.cn{display:flex;align-items:center;gap:8px}
+.cn b{font-weight:600;font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sc);flex:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:500;background:light-dark(#e4e4e9,#2a2b31);color:var(--mute)}
+.pill.on{background:var(--accbg);color:var(--acc)}
+.tot{font-size:13px;color:var(--mute);padding-left:16px}
+.cards{display:flex;flex-direction:column;gap:8px}
+.deal{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:grab;text-align:left;box-shadow:var(--sh);transition:border-color .12s,box-shadow .12s}
+.deal:hover{border-color:light-dark(#cfcfd6,#3a3b42);box-shadow:0 4px 12px light-dark(#0000000f,#00000066)}
+.deal .t{font-weight:600;line-height:1.35;margin-bottom:2px}
+.deal .r{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deal .r svg,.deal .dt svg{width:14px;height:14px}
+.deal .m{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.deal .v{font-weight:600;font-size:14px}
+.deal .dt{display:inline-flex;align-items:center;gap:5px;color:var(--mute)}
+.col.won .deal .v{color:var(--won)}
+.col.lost .deal{opacity:.7}
+.late,.deal .dt.late{color:var(--lost);font-weight:500}
+.addin{background:transparent;border:1px dashed transparent;box-shadow:none;color:var(--mute);justify-content:flex-start;min-height:36px;font-size:14px}
+.addin:hover{background:var(--card);border-color:var(--line);color:var(--ink)}
 .empty{font-size:14px;color:var(--mute);padding:8px 4px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.tools input{max-width:360px}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:600}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12px;color:var(--mute);font-weight:500;background:light-dark(#fafafb,#18191c);text-transform:uppercase;letter-spacing:.04em}
 tbody tr{cursor:pointer}
-tbody tr:hover{background:light-dark(#ffeee9,#33261f)}
-.setup{max-width:640px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,32px)}
-.setup h2{font-size:28px;line-height:1.1;margin:0 0 8px;font-weight:800}
+tbody tr:hover{background:light-dark(#f7f8fb,#1f2024)}
+.mu{color:var(--mute)}
+.nm{display:flex;align-items:center;gap:10px}
+.nm b{font-weight:600}
+.av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:11px;font-weight:600;flex:none;background:hsl(var(--h) 70% light-dark(92%,22%));color:hsl(var(--h) 55% light-dark(32%,78%))}
+.setup{max-width:600px;margin:32px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,32px);box-shadow:var(--sh)}
+.setup h2{font-size:22px;line-height:1.2;margin:0 0 8px;font-weight:700}
 .setup ol{padding-left:22px}
 .setup li{margin:6px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
-dialog::backdrop{background:#1a181799}
-.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px;background:var(--band);color:var(--bandink)}
-.dh h3{margin:0;font-size:20px;font-weight:800}
-.dh button{border-color:var(--bandink);color:var(--bandink);padding:0 12px}
-.db{padding:4px 18px 18px;overflow:auto}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink);box-shadow:0 24px 64px #0000004d}
+dialog::backdrop{background:#0a0a0c66}
+dialog.panel{margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(520px,100vw);border-radius:0;border-width:0 0 0 1px}
+dialog.panel[open]{animation:slide .18s ease-out}
+@keyframes slide{from{transform:translateX(24px);opacity:.4}}
+.dh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.dh h3{margin:0;font-size:17px;font-weight:600}
+.x{width:36px;min-height:36px;padding:0;border-color:transparent;box-shadow:none;background:transparent;color:var(--mute)}
+.x:hover{background:light-dark(#eeeef1,#26272c);color:var(--ink)}
+.x svg{width:18px;height:18px}
+.db{padding:4px 20px 20px;overflow:auto}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 @media(max-width:480px){.g2{grid-template-columns:minmax(0,1fr)}}
-.sec{font-size:15px;font-weight:800;margin:20px 0 6px;padding-top:12px;border-top:2px solid var(--ink)}
-.note{background:var(--card);border-left:3px solid var(--teal);padding:8px 12px;margin:8px 0;border-radius:0 8px 8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.note small{display:block;color:var(--mute);font-size:13px;white-space:normal}
-.mini{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.mini button{min-height:36px;padding:0 10px;font-size:14px}
-#demoBar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:1400px;margin:12px auto 0;padding:12px 16px;background:var(--teal);color:#fff;border-radius:12px;width:calc(100% - 2 * max(4vw,16px))}
-#demoBar button{border-color:#fff;background:#fff;color:#0d7680}
+.sec{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:24px 0 6px;padding-top:16px;border-top:1px solid var(--line)}
+.note{background:var(--bg);border:1px solid var(--line);padding:10px 12px;margin:8px 0;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note small{display:block;color:var(--mute);font-size:12px;white-space:normal;margin-bottom:2px}
+.mini{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mini button{min-height:32px;padding:0 10px;font-size:13px}
+#demoBar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:16px 28px 0;padding:12px 16px;background:var(--accbg);color:var(--ink);border:1px solid light-dark(#cdd9fb,#2a3a66);border-radius:12px;font-size:14px}
 #demoBar[hidden]{display:none}
 .xf{margin-top:4px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:8px 8px 8px 16px;border-radius:10px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px #0005;max-width:calc(100vw - 24px)}
-#toast button{border-color:var(--bandink);color:var(--bandink);min-height:36px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:light-dark(#18181b,#ededf0);color:light-dark(#fff,#18181b);padding:6px 6px 6px 16px;border-radius:10px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px #0005;max-width:calc(100vw - 24px);font-size:14px}
+#toast button{min-height:32px;background:transparent;color:inherit;border-color:currentColor;box-shadow:none}
 #toast[hidden],[hidden]{display:none!important}
-.hint{font-size:14px;color:var(--mute)}
-.privacy{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 24px}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.hint{font-size:13px;color:var(--mute)}
+.privacy{font-size:12px;color:var(--mute);padding:0 28px 24px;margin:0}
+@media(max-width:860px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{flex:1}
+.side .sp{display:none}
+nav{flex-direction:row;order:3;width:100%}
+nav a{flex:1;justify-content:center}
+.sidebtns{flex-direction:row}
+.sidebtns button{width:auto}
+.topbar,.figs,main,#status,.privacy{padding-left:16px;padding-right:16px}
+#demoBar{margin:12px 16px 0}
+.figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.acts input{width:100%}
+}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:calc(7em + 16px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header>
-  <div class="top">
-    <div>
-      <h1>Sheet CRM</h1>
-      <div class="sub" id="sheetName">Your Google Sheet is the database</div>
-    </div>
-    <div class="row" style="margin:0">
-      <button id="btnRefresh" type="button" hidden>Refresh</button>
-      <button id="btnSettings" type="button">Settings</button>
-    </div>
+<div class="app">
+<aside class="side">
+  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg></span><div><h1>Sheet CRM</h1><div class="sub" id="sheetName">Your Google Sheet is the database</div></div></div>
+  <nav id="nav" hidden>
+    <a href="#pipeline" id="navPipe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z"/></svg>Pipeline<span class="cnt" id="nDeals"></span></a>
+    <a href="#contacts" id="navCont"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3 2.4 3.5 5.2"/></svg>Contacts<span class="cnt" id="nCont"></span></a>
+  </nav>
+  <div class="sp"></div>
+  <div class="sidebtns">
+    <button id="btnRefresh" type="button" class="g" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Refresh</button>
+    <button id="btnSettings" type="button" class="g"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
   </div>
-  <div class="figs" id="figs" hidden>
-    <div class="fig a"><b id="fOpen">0</b><span>Open pipeline</span></div>
-    <div class="fig"><b id="fDeals">0</b><span>Open deals</span></div>
-    <div class="fig"><b id="fWon">0</b><span>Won</span></div>
-    <div class="fig"><b id="fContacts">0</b><span>Contacts</span></div>
-  </div>
-  <div style="height:12px"></div>
-</header>
-
-<nav id="nav" hidden>
-  <a href="#pipeline" id="navPipe">Pipeline</a>
-  <a href="#contacts" id="navCont">Contacts</a>
-  <span class="sp"></span>
-  <button type="button" id="btnNewContact">New contact</button>
-  <button type="button" class="p" id="btnNewDeal">New deal</button>
-</nav>
+</aside>
+<div class="mainwrap">
 <div id="demoBar" hidden><div><b>This is a demo with sample data.</b> Drag deals, add contacts and notes. Nothing is saved, and it resets when you leave.</div><button type="button" class="p" id="btnGetOwn">Get your own free CRM</button></div>
+<div class="topbar" id="topbar" hidden>
+  <h2 id="pageTitle">Pipeline</h2>
+  <div class="acts"><input id="inSearch" type="search" placeholder="Search contacts" aria-label="Search contacts" hidden><button type="button" id="btnNewContact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Contact</button><button type="button" class="p" id="btnNewDeal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New deal</button></div>
+</div>
+<div class="figs" id="figs" hidden>
+  <div class="fig"><span>Open pipeline</span><b id="fOpen">0</b></div>
+  <div class="fig"><span>Open deals</span><b id="fDeals">0</b></div>
+  <div class="fig"><span>Won</span><b id="fWon" class="won">0</b></div>
+  <div class="fig"><span>Contacts</span><b id="fContacts">0</b></div>
+</div>
 <div id="status" role="status" aria-live="polite"></div>
-
 <main>
   <section id="vLoading"><p class="hint">Opening Sheet CRM…</p></section>
 
@@ -173,14 +216,15 @@ dialog::backdrop{background:#1a181799}
   </section>
 
   <section id="vCont" hidden>
-    <div class="tools"><input id="inSearch" type="search" placeholder="Search name, company, email or phone" aria-label="Search contacts"></div>
     <div id="contWrap"></div>
   </section>
 </main>
 <p class="privacy">Sheet CRM uses your own Google account to read and write the sheet you pick. Two people saving the same row at the same moment can overwrite each other.</p>
+</div>
+</div>
 
-<dialog id="dContact">
-  <div class="dh"><h3 id="dcTitle">Contact</h3><button type="button" data-close>Close</button></div>
+<dialog id="dContact" class="panel">
+  <div class="dh"><h3 id="dcTitle">Contact</h3><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <form class="db" id="fContact">
     <div class="g2">
       <div><label for="cName">Name</label><input id="cName" required></div>
@@ -203,12 +247,12 @@ dialog::backdrop{background:#1a181799}
   </form>
 </dialog>
 
-<dialog id="dDeal">
-  <div class="dh"><h3 id="ddTitle">Deal</h3><button type="button" data-close>Close</button></div>
+<dialog id="dDeal" class="panel">
+  <div class="dh"><h3 id="ddTitle">Deal</h3><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <form class="db" id="fDeal">
     <label for="dTitle">Deal name</label><input id="dTitle" required placeholder="e.g. Annual plan for Café Rio">
     <div class="g2">
-      <div><label for="dContact">Contact</label><select id="dContact"></select></div>
+      <div><label for="dCont">Contact</label><select id="dCont"></select></div>
       <div><label for="dNewContact">Or a new contact's name</label><input id="dNewContact"></div>
       <div><label for="dValue">Value</label><input id="dValue" inputmode="decimal"></div>
       <div><label for="dStage">Stage</label><select id="dStage"></select></div>
@@ -226,7 +270,7 @@ dialog::backdrop{background:#1a181799}
 </dialog>
 
 <dialog id="dSettings">
-  <div class="dh"><h3>Settings</h3><button type="button" data-close>Close</button></div>
+  <div class="dh"><h3>Settings</h3><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="db">
     <label for="sSheet">Google Sheet link</label><input id="sSheet" autocomplete="off">
     <label for="sCur">Currency</label><select id="sCur"></select>
@@ -241,7 +285,7 @@ dialog::backdrop{background:#1a181799}
 </dialog>
 
 <dialog id="dOwn">
-  <div class="dh"><h3>Get your own Sheet CRM</h3><button type="button" data-close>Close</button></div>
+  <div class="dh"><h3>Get your own Sheet CRM</h3><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="db">
     <p>Your own copy saves everything to a Google Sheet in your Google Drive. It's free and open source.</p>
     <ol>
@@ -295,7 +339,8 @@ const VIEWS = ["vLoading","vNoMcp","vConnect","vSetup","vError","vPipe","vCont"]
 function show(v) {
   VIEWS.forEach(x => $(x).hidden = x !== v);
   const ready = v === "vPipe" || v === "vCont";
-  $("nav").hidden = !ready; $("figs").hidden = !ready; $("btnRefresh").hidden = !ready || DEMO;
+  $("nav").hidden = !ready; $("figs").hidden = !ready; $("topbar").hidden = !ready; $("btnRefresh").hidden = !ready || DEMO;
+  $("pageTitle").textContent = v === "vCont" ? "Contacts" : "Pipeline"; $("inSearch").hidden = v !== "vCont";
 }
 function status(t, err) { $("status").textContent = t || ""; $("status").className = err ? "err" : ""; }
 
@@ -488,21 +533,34 @@ function renderFigs() {
   let open = 0, openN = 0, won = 0;
   data.Deals.forEach(d => { const t = stageType(d.stage); if (t === "won") won += num(d.value); else if (t !== "lost") { open += num(d.value); openN++; } });
   $("fOpen").textContent = money(open); $("fDeals").textContent = openN; $("fWon").textContent = money(won); $("fContacts").textContent = data.Contacts.length;
+  $("nDeals").textContent = openN; $("nCont").textContent = data.Contacts.length;
 }
+const PAL = ["#3b82f6","#8b5cf6","#f59e0b","#06b6d4","#ec4899","#6366f1","#14b8a6"];
+const ICO = {
+  user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>',
+  org: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5l8-2v17M12 9h8v11M2 20h20"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+function stageColor(name, i) { const t = stageType(name); return t === "won" ? "var(--won)" : t === "lost" ? "var(--lost)" : PAL[i % PAL.length]; }
+function initials(n) { return String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "?"; }
+function hue(n) { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+function av(n) { return `<span class="av" style="--h:${hue(n)}" aria-hidden="true">${esc(initials(n))}</span>`; }
+function fmtDate(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return d || ""; try { return new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString(undefined, { day: "numeric", month: "short" }); } catch (e) { return d; } }
 function renderBoard() {
-  const t0 = today();
-  $("board").innerHTML = stageNames().map(name => {
-    const ds = data.Deals.filter(d => (d.stage || stageNames()[0]) === name);
+  const t0 = today(), names = stageNames();
+  $("board").innerHTML = names.map((name, i) => {
+    const ds = data.Deals.filter(d => (d.stage || names[0]) === name);
     const tot = ds.reduce((s, d) => s + num(d.value), 0);
     const type = stageType(name);
-    return `<div class="col ${type}" data-stage="${esc(name)}"><div class="colh"><b>${esc(name)}</b><span>${ds.length} · ${esc(money(tot))}</span></div>` +
-      (ds.length ? ds.map(d => {
+    return `<div class="col ${type}" data-stage="${esc(name)}" style="--sc:${stageColor(name, i)}"><div class="colh"><div class="cn"><i class="dot"></i><b>${esc(name)}</b><span class="pill">${ds.length}</span></div><span class="tot">${esc(money(tot))}</span></div><div class="cards">` +
+      ds.map(d => {
         const c = contact(d.contactid);
         const late = d.closedate && d.closedate < t0 && type === "open";
         return `<div role="button" tabindex="0" class="deal" draggable="true" data-id="${esc(d.id)}"><span class="t">${esc(d.title || "Untitled deal")}</span>` +
-          (c ? `<span class="c">${esc(c.name)}${c.company ? " · " + esc(c.company) : ""}</span>` : "") +
-          `<span class="m"><span class="v">${esc(money(num(d.value)))}</span>${d.closedate ? `<span class="${late ? "late" : ""}">${late ? "Was due " : "Close "}${esc(d.closedate)}</span>` : ""}</span></div>`;
-      }).join("") : `<div class="empty">No deals here yet</div>`) + `</div>`;
+          (c ? `<span class="r">${ICO.user}${esc(c.name)}</span>` + (c.company ? `<span class="r">${ICO.org}${esc(c.company)}</span>` : "") : "") +
+          `<span class="m"><span class="v">${esc(money(num(d.value)))}</span>${d.closedate ? `<span class="dt ${late ? "late" : ""}">${ICO.cal}${late ? "Overdue · " : ""}${esc(fmtDate(d.closedate))}</span>` : ""}</span></div>`;
+      }).join("") + `</div><button type="button" class="addin" data-add="${esc(name)}">${ICO.plus}New deal</button></div>`;
   }).join("");
 }
 function renderContacts() {
@@ -511,11 +569,11 @@ function renderContacts() {
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   if (!data.Contacts.length) { $("contWrap").innerHTML = `<div class="setup" style="margin:0"><h2>No contacts yet</h2><p>Add your first customer or lead with New contact. They'll appear as a row in the Contacts tab of your sheet.</p></div>`; return; }
   if (!list.length) { $("contWrap").innerHTML = `<p class="hint">No contact matches that search.</p>`; return; }
-  $("contWrap").innerHTML = `<table class="stack"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Open deals</th></tr></thead><tbody>` +
+  $("contWrap").innerHTML = `<div class="tbl"><table class="stack"><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Open deals</th></tr></thead><tbody>` +
     list.map(c => {
       const n = data.Deals.filter(d => d.contactid === c.id && stageType(d.stage) === "open").length;
-      return `<tr data-id="${esc(c.id)}" tabindex="0"><td>${esc(c.name)}</td><td>${esc(c.company)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${n}</td></tr>`;
-    }).join("") + `</tbody></table>`;
+      return `<tr data-id="${esc(c.id)}" tabindex="0"><td><span class="nm">${av(c.name)}<b>${esc(c.name)}</b></span></td><td>${esc(c.company)}</td><td class="mu">${esc(c.email)}</td><td class="mu">${esc(c.phone)}</td><td>${n ? `<span class="pill on">${n}</span>` : `<span class="mu">0</span>`}</td></tr>`;
+    }).join("") + `</tbody></table></div><p class="hint">${list.length} of ${data.Contacts.length} contacts</p>`;
 }
 function route() {
   const h = location.hash === "#contacts" ? "contacts" : "pipeline";
@@ -546,10 +604,10 @@ function renderContactMore(c) {
 function openDeal(d, contactId) {
   editing = d || null;
   $("ddTitle").textContent = d ? (d.title || "Deal") : "New deal";
-  $("dContact").innerHTML = `<option value="">No contact</option>` + data.Contacts.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)))
+  $("dCont").innerHTML = `<option value="">No contact</option>` + data.Contacts.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)))
     .map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.company ? " · " + esc(c.company) : ""}</option>`).join("");
   $("dStage").innerHTML = stageNames().map(n => `<option>${esc(n)}</option>`).join("");
-  $("dTitle").value = d ? d.title : ""; $("dContact").value = d ? (d.contactid || "") : (contactId || "");
+  $("dTitle").value = d ? d.title : ""; $("dCont").value = d ? (d.contactid || "") : (contactId || "");
   $("dNewContact").value = ""; $("dValue").value = d && d.value !== "" ? num(d.value) : "";
   $("dStage").value = d ? (d.stage || stageNames()[0]) : stageNames()[0];
   $("dClose").value = d && /^\d{4}-\d{2}-\d{2}$/.test(d.closedate) ? d.closedate : "";
@@ -608,7 +666,7 @@ $("sSave").onclick = async () => {
   if (changed) loadAll(); else if (cfg.sheet) render(); else toConnect();
 };
 
-$("board").addEventListener("click", e => { const b = e.target.closest(".deal"); if (b) openDeal(data.Deals.find(d => d.id === b.dataset.id)); });
+$("board").addEventListener("click", e => { const a = e.target.closest("[data-add]"); if (a) { openDeal(null); $("dStage").value = a.dataset.add; return; } const b = e.target.closest(".deal"); if (b) openDeal(data.Deals.find(d => d.id === b.dataset.id)); });
 $("board").addEventListener("keydown", e => { const b = e.target.closest(".deal"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDeal(data.Deals.find(d => d.id === b.dataset.id)); } });
 $("board").addEventListener("dragstart", e => { const b = e.target.closest(".deal"); if (b) { e.dataTransfer.setData("text/plain", b.dataset.id); e.dataTransfer.effectAllowed = "move"; } });
 $("board").addEventListener("dragover", e => { const c = e.target.closest(".col"); if (c) { e.preventDefault(); document.querySelectorAll(".col.over").forEach(x => x !== c && x.classList.remove("over")); c.classList.add("over"); } });
@@ -651,7 +709,7 @@ $("cNoteAdd").onclick = () => {
 $("fDeal").onsubmit = async e => {
   e.preventDefault();
   const title = $("dTitle").value.trim(); if (!title) return;
-  let contactid = $("dContact").value;
+  let contactid = $("dCont").value;
   const newName = $("dNewContact").value.trim();
   const v = { title, value: $("dValue").value.trim() === "" ? "" : num($("dValue").value), stage: $("dStage").value, closedate: $("dClose").value, ...readExtra("dExtra") };
   const d = editing;
